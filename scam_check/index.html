@@ -102,7 +102,7 @@
   .shot { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin: 10px 0 4px; font-size: 15px; }
   .shot input { flex: 1 1 220px; min-width: 0; border: 0; padding: 4px 0; font-size: 15px; }
   #go { display: block; width: 100%; min-height: 52px; margin: 12px 0; font-size: 19px; }
-  .place { border: 0; border-top: 1px solid #d8dee4; margin: 0; padding: 10px 0 0; min-width: 0; }
+  .place { border: 0; border-top: 1px solid #d8dee4; margin: 12px 0 0; padding: 10px 0 0; min-width: 0; }
   .place legend { padding: 0 8px 0 0; font-size: 14px; font-weight: 700; color: #57606a; }
   .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: end; margin-bottom: 8px; }
   .fields label { display: flex; flex-direction: column; gap: 3px; font-size: 14px; color: #57606a; }
@@ -145,7 +145,6 @@
   <textarea id="msg" required aria-label="Message to check" placeholder="Paste the message here"></textarea>
   <div class="shot"><label for="shot">Or upload a screenshot</label><input type="file" id="shot" accept="image/*"></div>
   <small id="shotNote">The picture is sent to Claude as it is, so crop out personal details first.</small>
-  <button id="go">Check it</button>
   <fieldset class="place">
     <legend>Your area</legend>
     <div class="fields">
@@ -153,8 +152,9 @@
       <label>State<select id="where"><option value="tx">Texas</option><option value="other">Another state</option></select></label>
       <button type="button" id="locate">&#x1F4CD; Use my location</button>
     </div>
-    <small id="locateNote" role="status">Your coordinates stay in this browser. A city filled in from them is sent with your check. Your browser may use its own location service.</small>
+    <small id="locateNote" role="status">Coordinates stay in your browser. A filled-in city is sent with your check.</small>
   </fieldset>
+  <button id="go">Check it</button>
 </form>
 </div>
 <div id="saved" class="row"></div>
