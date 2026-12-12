@@ -1,7 +1,9 @@
 # Is This Legit?
 
-**Event:** Claude Community x Tavily Build Day
-**Track:** Open lane
+**Event:** Claude Community x Tavily Build Day  
+**Track:** Open lane  
+**Code:** https://github.com/Sathishkumar1805/is-this-legit  
+**Start here:** https://github.com/Sathishkumar1805/is-this-legit/blob/main/scam_check/README.md
 
 ## One line
 
