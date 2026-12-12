@@ -19,6 +19,8 @@
   #city { flex: 1 1 160px; }
   #go { flex: 0 0 auto; min-width: 130px; }
   small { display: block; color: #57606a; font-size: 14px; }
+  .error { background: #ffebe9; color: #a40e26; border: 2px solid #a40e26; border-radius: 8px; padding: 12px 16px; font-size: 17px; }
+  p.error { margin: 16px 0; }
   #saved button { font-size: 14px; }
   .saved { background: #eaeef2; border: 2px dashed #57606a; border-radius: 8px; padding: 10px 14px; margin-top: 16px; font-weight: 700; }
 
@@ -251,8 +253,11 @@ document.getElementById("shot").onchange = async (e) => {
   msg.value = "";
   out.textContent = "";
   note.textContent = "Reading the screenshot...";
+  note.className = "";
   try {
-    const picture = await createImageBitmap(file);
+    const picture = await createImageBitmap(file).catch(() => {
+      throw new Error("That file could not be opened as a picture. Use a PNG or JPEG screenshot.");
+    });
     const scale = Math.min(1, 1600 / Math.max(picture.width, picture.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(picture.width * scale);
@@ -268,7 +273,8 @@ document.getElementById("shot").onchange = async (e) => {
     msg.value = data.text;
     note.textContent = "Check the text above, remove personal details, then press Check it.";
   } catch (err) {
-    note.textContent = "Could not read that image: " + err.message;
+    note.textContent = err.message;
+    note.className = "error";
   } finally {
     button.disabled = e.target.disabled = false;
     e.target.value = "";
@@ -302,11 +308,12 @@ document.querySelector("form").onsubmit = async (e) => {
     }
     if (!data) throw new Error("The server stopped before sending a result.");
     out.textContent = "";
-    if (data.error) return add("p", data.error);
+    if (data.error) return add("p", data.error, out, "error");
     show(data, message);
     out.firstChild.scrollIntoView();
   } catch (err) {
-    out.textContent = "Request failed: " + err.message;
+    out.textContent = "";
+    add("p", "Could not reach the app. Check that it is still running, then try again.", out, "error");
   } finally {
     button.disabled = false;
   }
