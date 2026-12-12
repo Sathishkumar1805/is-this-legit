@@ -26,9 +26,11 @@ returns:
   supports it
 - an alert, decided by code, for gift card, cryptocurrency, wire or upfront cash demands
 - a family warning to copy, with nothing from the message in it
+- a risk checklist (urgency, payment request, link), each shown as found or not detected,
+  never as safe
 - what to do now, plus recovery steps quoted from the FTC if you already paid or clicked
 - for "can't verify", what was missing and how to check it
-- evidence: quotes with links, marked as government or other source
+- evidence: quotes with links, each badged with its domain as government or not government
 
 ## How it uses Claude and Tavily
 
