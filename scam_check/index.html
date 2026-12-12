@@ -59,6 +59,23 @@
   #paid > summary { font-weight: 700; }
   .gap { border-left: 4px solid #bf8700; padding-left: 12px; margin: 12px 0; }
   .gap p { margin: 2px 0; }
+  .pay { border: 3px solid #a40e26; background: #ffebe9; color: #a40e26; border-radius: 10px; padding: 12px 18px; margin: 12px 0; }
+  .pay.mention { border: 2px solid #bf8700; background: #fff8e5; color: #5c3900; }
+  .pay p { margin: 4px 0; }
+  .share { width: 100%; min-height: 190px; margin-top: 8px; font-size: 15px; }
+  .risks { list-style: none; padding: 0; margin: 12px 0 4px; }
+  .risks li { display: flex; flex-wrap: wrap; gap: 4px 12px; background: #fff; border: 1px solid #d8dee4; border-radius: 8px; padding: 8px 14px; }
+  .risks b { flex: 0 0 150px; }
+  .risks .found span { color: #a40e26; font-weight: 700; }
+  .risks .none span { color: #57606a; }
+  .badge { display: inline-block; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 2px 10px; margin-right: 8px;
+    border: 1px solid #8c959f; background: #f6f8fa; color: #424a53; }
+  .badge.gov { border-color: #116329; background: #dafbe1; color: #116329; }
+  .link { background: #fff; border: 1px solid #d8dee4; border-left: 6px solid #bf8700; border-radius: 8px; padding: 10px 16px; margin: 8px 0; }
+  .link.differs { border-left-color: #a40e26; }
+  .link p { margin: 2px 0; }
+  .link code { font-size: 18px; font-weight: 700; }
+  .link a { display: block; }
 
   @media (max-width: 480px) {
     body { margin-top: 16px; padding: 0 12px 32px; }
@@ -200,6 +217,82 @@ function highlight(message, quotes) {
     start = i;
   }
 }
+// Built only from the fixed verdict wording and next steps, so nothing from the message
+// (names, numbers, links, businesses) can end up in it.
+function familyWarning(v, steps) {
+  const text = ["Heads up, family: I checked a suspicious message with Is This Legit?",
+    `Result: ${v.label}.`, v.action, "What to do if you get one like it:", ...steps.map(s => "- " + s)].join("\n");
+  const button = add("button", "Copy family warning");
+  button.type = "button";
+  const status = add("small", "");
+  status.setAttribute("role", "status");
+  const preview = add("textarea", "", out, "share");
+  preview.value = text;
+  preview.readOnly = true;
+  preview.hidden = true;
+  preview.setAttribute("aria-label", "Family warning text");
+  button.onclick = async () => {
+    preview.hidden = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      status.textContent = "Copied. Paste it into your family chat.";
+    } catch {
+      preview.select();
+      status.textContent = "Could not copy automatically. The text is selected below: copy it yourself.";
+    }
+  };
+}
+// Pattern checks done by code. "Not detected" is never shown as safe or in green.
+function riskList(items) {
+  if (!items.length) return;
+  const ul = add("ul", "", out, "risks");
+  items.forEach(c => {
+    const li = add("li", "", ul, c.found ? "found" : "none");
+    add("b", c.name, li);
+    add("span", c.found ? `Found: "${c.words}"` : "Not detected", li);
+  });
+  add("small", "These are simple pattern checks. Not detected does not mean safe.");
+}
+// The badge comes only from the link's domain: who publishes it, not whether it is right.
+function badge(url, parent) {
+  let domain = "";
+  try { domain = new URL(url).hostname.replace(/^www\./, ""); } catch { }
+  const gov = /\.(gov|mil)$|\.state\.tx\.us$/.test(domain);
+  add("span", (gov ? "Government: " : "Not government: ") + (domain || "unknown"), parent, gov ? "badge gov" : "badge");
+}
+// Found by code. A sentence that only warns against a method is labeled as a mention.
+function payments(items) {
+  items.forEach(x => {
+    const box = add("div", "", out, x.mention ? "pay mention" : "pay");
+    add("strong", x.mention ? `Mentioned, not clearly demanded: ${x.type.toLowerCase()}`
+                            : `Risky payment asked for: ${x.type.toLowerCase()}`, box);
+    add("p", `Matched words: "${x.words}"`, box);
+    add("p", x.mention ? `The sentence reads like a warning: "${x.sentence}"`
+                       : "Money sent this way is very hard to get back.", box);
+  });
+}
+// The link's real domain, shown as plain text so it can never be clicked from here.
+function links(items) {
+  if (!items.length) return;
+  add("h3", "Where the links really go");
+  items.forEach(l => {
+    const box = add("div", "", out, "link " + l.status);
+    add("code", l.domain, add("p", "", box));
+    if (l.ascii !== l.domain) add("p", `It uses look-alike letters. Its true form is ${l.ascii}.`, box);
+    if (l.status === "unconfirmed") {
+      add("p", "We could not confirm the organization's official website from a government page.", box);
+      return;
+    }
+    add("p", l.status === "differs"
+      ? `This is NOT ${l.official}, the website a government page gives for ${l.organization}.`
+      : `This matches ${l.official}. A match does not mean the message is safe.`, box);
+    add("blockquote", l.quote, box);
+    if (/^https?:\/\//.test(l.source_url)) {
+      const a = add("a", "Source: " + l.source_url, box);
+      a.href = l.source_url; a.target = "_blank"; a.rel = "noopener";
+    }
+  });
+}
 function show(data, message) {
   const v = verdicts[data.verdict];
   const banner = add("div", "", out, "verdict " + data.verdict);
@@ -209,6 +302,8 @@ function show(data, message) {
   add("span", v.icon, icon);
   add("span", v.label, banner);
   add("div", v.action, out, "action");
+  payments(data.payments || []);
+  riskList(data.checks || []);
   const help = add("button", "Already paid or clicked? See recovery steps");
   help.type = "button";
   help.onclick = () => {
@@ -216,6 +311,7 @@ function show(data, message) {
     panel.open = true;
     panel.scrollIntoView();
   };
+  familyWarning(v, data.next_steps);
   add("p", data.summary);
   if (data.missing && data.missing.length) {
     add("h3", "What was missing, and how to check it");
@@ -226,6 +322,7 @@ function show(data, message) {
       if (m.source === "claude") add("small", "Suggested by Claude, not checked by code.", box);
     });
   }
+  links(data.links || []);
   highlight(message, data.red_flags.map(f => f.message_quote));
   if (data.red_flags.length) {
     add("h3", "Red flags in the message");
@@ -244,7 +341,7 @@ function show(data, message) {
     const card = add("details", "");
     card.open = x === first;
     const head = add("summary", "", card);
-    add("small", x.official ? "Government source" : "Other source", head);
+    badge(x.source_url, head);
     head.appendChild(document.createTextNode(x.point));
     add("blockquote", x.quote, card);
     if (/^https?:\/\//.test(x.source_url)) {

@@ -26,6 +26,8 @@ WARNING_SOURCES = ["ftc.gov", "fcc.gov", "fbi.gov", "ic3.gov", "usps.gov", "uspi
                    "irs.gov", "texas.gov", "texasattorneygeneral.gov"]
 # Social posts are easy to fake and hard to date, so the open-web searches skip them.
 SKIP_SOURCES = ["facebook.com", "instagram.com", "tiktok.com", "x.com", "reddit.com"]
+# Searched only when the message has a link, to find a government page naming the real website.
+AGENCY_SITES = WARNING_SOURCES + ["txdot.gov", "usa.gov", "wilcotx.gov", "leandertx.gov"]
 PAGE_CHARS = 10000
 MAX_PAGES = 12
 NEXT_STEPS = [
@@ -55,7 +57,12 @@ Judge it using only the message and the pages. Reply with only this JSON:
   "summary": "2-3 plain sentences",
   "red_flags": [{{"flag": "", "message_quote": "exact words from the message"}}],
   "evidence": [{{"point": "", "source_url": "", "quote": ""}}],
+  "official_domain": {{"organization": "", "domain": "", "source_url": "", "quote": ""}},
   "missing": [{{"what": "", "how_to_check": ""}}]}}
+"official_domain": only if the message has a link. The website of the organization the message
+claims to be from (its current operator), taken from a government page below, never from memory.
+"quote" is exact text from that page, preferably containing the domain. Leave all four empty if
+no page shows it.
 "missing": up to 3 facts that would settle whether this is genuine but that neither the message
 nor the pages give, each with one way the resident can check it. No phone numbers or web addresses.
 Every "quote" is copied character for character from the page at source_url, 8 to 40 words.
@@ -130,9 +137,99 @@ def is_gone(url: str) -> bool:
     return not_found(url) and not not_found(f"{parts.scheme}://{parts.netloc}/")
 
 
+LINK = re.compile(r"""https?://[^\s<>"']+|(?:[\w-]+\.)+[^\W\d_]{2,}(?::\d+)?(?:[/?#][^\s<>"']*)?""", re.I)
+
+
+def message_links(message: str) -> list[str]:
+    return [link.rstrip(".,;:!?)]") for link in LINK.findall(message)]
+
+
 def message_domains(message: str) -> set[str]:
-    found = re.findall(r"(?:https?://)?(?:[\w-]+\.)+[a-z]{2,}(?:/\S*)?", message, re.I)
-    return {host(f.lower()) for f in found}
+    return {host(link.lower()) for link in message_links(message)} - {""}
+
+
+def on_domain(name: str, domains) -> bool:
+    return any(name == d or name.endswith("." + d) for d in domains)
+
+
+def check_links(message: str, claim: dict, pages: dict[str, str]) -> list[dict]:
+    """Compare each link's real domain with the organization's, only if a government page
+    supports that domain. Nothing here opens a link."""
+    links = sorted(message_domains(message))
+    if not links:
+        return []
+    squash = lambda text: " ".join(str(text).lower().split())
+    official, source, quote = host(str(claim.get("domain", "")).lower()), str(claim.get("source_url", "")), str(claim.get("quote", ""))
+    page = pages.get(source, "")
+    supported = (
+        official and is_official(source) and not on_domain(host(source), links)
+        # Either the government page is on that domain itself, or its own words name the domain.
+        and (on_domain(host(source), [official]) and contains(page, quote, 4)
+             or len(quote.split()) >= 4 and squash(quote) in squash(page)
+             and official in message_domains(quote))
+    )
+    found = []
+    for name in links:
+        item = {"domain": name, "status": "unconfirmed"}
+        try:
+            item["ascii"] = name.encode("idna").decode()  # exposes look-alike letters
+        except UnicodeError:
+            item["ascii"] = name
+        if supported:
+            item.update(status="matches" if on_domain(name, [official]) else "differs",
+                        official=official, organization=str(claim.get("organization", ""))[:80],
+                        source_url=source, quote=plain(quote))
+        found.append(item)
+    return found
+
+
+# Payment methods that are hard to get back. Found by code, not by the model.
+RISKY = {
+    "Gift card": r"\bgift[\s-]*cards?\b|\b(?:google play|apple|itunes|steam|amazon|prepaid debit) cards?\b|\bgreen ?dot\b",
+    "Cryptocurrency": r"\bcrypto(?:currency|currencies)?\b|\bbit[\s-]?coins?\b|\bbtc\b|\busdt\b|\bethereum\b",
+    "Wire transfer": r"\bwire[ds]? transfers?\b|\bwire (?:me|us|the|it|money|funds|payment|\$)|\bwestern union\b|\bmoney ?gram\b",
+    "Large upfront cash": r"\b(?:half|full|all|deposit|\$\s?\d[\d,]{2,})\b[^.!?]{0,25}?\bin cash\b"
+                          r"|\bup[\s-]?front\b[^.!?]{0,25}?\bcash\b|\bcash\b[^.!?]{0,25}?\b(?:up[\s-]?front|deposit|in advance)\b",
+}
+# "We will never ask you to pay by ...": a warning, as long as no new instruction follows it.
+WARNING = re.compile(r"\b(?:never|not|won't|don't|doesn't)\s+(?:\w+\s+){0,2}?(?:ask|demand|accept|request|require|pay|send|buy)\w*"
+                     r"(?:\s+(?:you|anyone))?(?:\s+to\s+(?:pay|send|buy))?|\b(?:beware|scammers?)\b|(?<!to )\bavoid (?:anyone|anybody|any|paying|sending|buying|sellers|callers|offers)\b", re.I)
+NEW_ORDER = re.compile(r"\b(?:pay|send|buy|get|purchase|deposit|bring|instead|only|but)\b", re.I)
+
+
+def warned_against(sentence: str, start: int) -> bool:
+    """True when a warning leads up to position start with no new instruction in between."""
+    return any(w.start() <= start and not NEW_ORDER.search(sentence[w.end():start]) for w in WARNING.finditer(sentence))
+
+
+def risky_payments(message: str) -> list[dict]:
+    text = message.replace("\u2019", "'")
+    found = []
+    for sentence in re.split(r"(?<=[.!?])\s+|\n+", text):
+        for kind, pattern in RISKY.items():
+            for match in re.finditer(pattern, sentence, re.I):
+                found.append({"type": kind, "words": match.group(), "sentence": sentence.strip(),
+                              "mention": warned_against(sentence, match.start())})
+    return found
+
+
+URGENCY = re.compile(r"\b(?:today|tonight|right now|right away|immediately|urgent(?:ly)?|asap|act now|final notice"
+                     r"|last chance|expires?|suspended|deadline|late fee|warrant|within \d+ (?:minutes?|hours?|days?))\b", re.I)
+# A request to hand over money: a paying verb, or "fee/fine of $..." style wording.
+PAYMENT = re.compile(r"\b(?:pay(?:ment)?|send (?:me |us )?(?:money|\$\s?\d[\d,.]*)|deposit|venmo|zelle|cash ?app)\b", re.I)
+
+
+def risk_checks(message: str) -> list[dict]:
+    """Pattern checks on the message. They report what was found, never that something is safe."""
+    urgent = URGENCY.search(message)
+    money = next((p["words"] for p in risky_payments(message) if not p["mention"]), None)
+    for sentence in re.split(r"(?<=[.!?])\s+|\n+", message):
+        for match in PAYMENT.finditer(sentence):
+            if not money and not warned_against(sentence, match.start()):
+                money = match.group()
+    links = ", ".join(sorted(message_domains(message)))
+    return [{"name": name, "found": bool(words), "words": words or ""} for name, words in
+            (("Urgency", urgent.group() if urgent else ""), ("Payment request", money), ("Link", links))]
 
 
 def normalize(text: str) -> str:
@@ -200,7 +297,10 @@ def apply_rules(result: dict, message: str, pages: dict[str, str]) -> dict:
         e["self_cited"] = not e["official"] and host(url) in suspects
     good = [e for e in result.get("evidence", []) if e["verified"] and not e["self_cited"]]
     verdict = result.get("verdict")
-    if verdict == "matches_official" and (result["red_flags"] or not any(e["official"] for e in good)):
+    result["payments"] = risky_payments(message)
+    result["checks"] = risk_checks(message)
+    demanded = any(not p["mention"] for p in result["payments"])
+    if verdict == "matches_official" and (demanded or result["red_flags"] or not any(e["official"] for e in good)):
         verdict = "cannot_verify"
     elif verdict == "warning_signs" and not (result["red_flags"] or good):
         verdict = "cannot_verify"
@@ -238,19 +338,31 @@ def check(message: str, city: str, progress=lambda step: None) -> dict:
     def search(item):
         i, query = item
         extra = {"include_domains": WARNING_SOURCES} if i < 2 else {"exclude_domains": SKIP_SOURCES}
+        if i == 4:
+            extra = {"include_domains": AGENCY_SITES}
         return tavily.search(query=query[:400], search_depth="advanced", max_results=5,
                              include_raw_content="markdown", **extra)["results"]
 
     progress("Searching government warnings and the open web")
-    with ThreadPoolExecutor(4) as pool:
-        batches = list(pool.map(search, enumerate(queries)))
+    with ThreadPoolExecutor(5) as pool:
+        # queries[2] is the one about the organization's official website.
+        website = queries[2:3] if message_domains(message) else []
+        batches = list(pool.map(search, [*enumerate(queries), *((4, q) for q in website)]))
     progress("Dropping pages that no longer exist")
-    urls = list({hit["url"] for batch in batches for hit in batch})
+    # Never open the message's links: unofficial pages on those domains are dropped unread,
+    # and official ones are not re-fetched.
+    linked = message_domains(message)
+    batches = [[hit for hit in batch if is_official(hit["url"]) or not on_domain(host(hit["url"]), linked)]
+               for batch in batches]
+    urls = list({hit["url"] for batch in batches for hit in batch if not on_domain(host(hit["url"]), linked)})
     with ThreadPoolExecutor(8) as pool:
         gone = {url for url, dead in zip(urls, pool.map(is_gone, urls)) if dead}
     batches = [[hit for hit in batch if hit["url"] not in gone] for batch in batches]
 
     pages: dict[str, str] = {}
+    # The two best government-site results are always read, so the website can be confirmed.
+    for hit in (batches[-1][:2] if website else []):
+        pages[hit["url"]] = (hit.get("raw_content") or hit.get("content") or "")[:PAGE_CHARS]
     for rank in range(5):
         for batch in batches:
             if rank < len(batch) and len(pages) < MAX_PAGES:
@@ -263,6 +375,7 @@ def check(message: str, city: str, progress=lambda step: None) -> dict:
     result = parse_json(ask_claude(claude, ANSWER_PROMPT.format(pages=blob, **ctx)), "{")
     progress("Code is checking every quote against its page")
     result = apply_rules(result, message, pages)
+    result["links"] = check_links(message, result.pop("official_domain", None) or {}, pages)
     result["searched"], result["pages_read"] = queries, len(pages)
     return result
 

@@ -2,31 +2,43 @@
   "toll text": {
     "message": "TxTag: You have an unpaid toll of $6.99. Pay today to avoid a $50 late fee: http://txtag-pay.example",
     "city": "Leander",
-    "saved_at": "Dec 12, 12:18 PM",
+    "saved_at": "Dec 12, 01:10 PM",
     "result": {
       "verdict": "warning_signs",
-      "summary": "This text closely matches a known toll-text scam pattern: a small unpaid balance, a $50 late fee and pressure to pay today through a link. TxTag accounts are now handled by the Harris County Toll Road Authority, so a payment demand sent under the TxTag name is a mismatch. Don't use the link; check for any toll balance by typing the official toll agency's address yourself.",
+      "summary": "This text matches the unpaid-toll text scam pattern that the FBI and FTC have warned about: a small amount, a $50 late fee, urgent payment, and a link. The link is not an official toll site. TxDOT's page says the Harris County Toll Road Authority now handles TxTag account service and billing, and a news report says TxDOT confirmed it does not send payment requests by text. Don't tap the link; check your toll account through a website you look up yourself.",
       "red_flags": [
         {
-          "flag": "Small balance paired with a fixed late-fee threat, the same pattern the FBI describes in toll scam texts",
+          "flag": "Threatens a late fee and demands immediate payment, a pressure tactic the FTC and FBI describe in toll scam texts",
+          "message_quote": "Pay today to avoid a $50 late fee"
+        },
+        {
+          "flag": "Unexpected text claiming a small unpaid toll, matching the template in the FBI warning about toll smishing",
           "message_quote": "You have an unpaid toll of $6.99."
         },
         {
-          "flag": "Urgent deadline pressuring you to pay immediately through a link",
-          "message_quote": "Pay today to avoid a $50 late fee"
+          "flag": "Payment link goes to a lookalike domain, not the toll operator's website listed on the TxDOT page",
+          "message_quote": "http://txtag-pay.example"
         }
       ],
       "evidence": [
         {
-          "point": "The FBI's sample scam text uses nearly the same structure: an 'outstanding toll amount' plus a $50 late-fee threat and a link.",
-          "source_url": "https://www.ic3.gov/PSA/2024/PSA240412",
-          "quote": "We've noticed an outstanding toll amount of $12.51 on your record. To avoid a late fee of $50.00, visit",
+          "point": "TxDOT's page says HCTRA now processes toll transactions and handles TxTag account service on TxDOT toll roads in the Austin region, which includes Leander. The text does not mention HCTRA.",
+          "source_url": "https://www.txdot.gov/discover/toll-roads-managed-lanes/paying-tolls.html",
+          "quote": "As of Nov. 9, 2024, Harris County Toll Road Authority (HCTRA) is processing toll transactions on toll roads operated by TxDOT in the Austin and Houston regions.",
           "verified": true,
           "official": true,
           "self_cited": false
         },
         {
-          "point": "The FBI says these toll texts share nearly identical wording and are reported as scams.",
+          "point": "A news report says TxDOT confirmed it does not send toll payment requests by text.",
+          "source_url": "https://www.nbcdfw.com/news/local/txtag-toll-bill-text-scam-how-to-report/3778955",
+          "quote": "The Texas Department of Transportation (TxDOT), which operates the TxTag toll system, has confirmed that it does not send payment requests via text message.",
+          "verified": true,
+          "official": false,
+          "self_cited": false
+        },
+        {
+          "point": "The FBI describes toll texts with near-identical wording that claim unpaid tolls and push a link built to impersonate a toll service.",
           "source_url": "https://www.ic3.gov/PSA/2024/PSA240412",
           "quote": "The texts claim the recipient owes money for unpaid tolls and contain almost identical language.",
           "verified": true,
@@ -34,85 +46,95 @@
           "self_cited": false
         },
         {
-          "point": "A Central Texas government page says TxTag moved to a different payment processor, HCTRA, so the sender name does not match who handles the service now.",
-          "source_url": "https://www.mobilityauthority.com/resources/facts-tips/tolling-101",
-          "quote": "TxTag has switched to Harris County Toll Road Authority (HCTRA) as their new payment processing provider.",
-          "verified": true,
-          "official": false,
-          "self_cited": false
-        },
-        {
-          "point": "The FBI advises checking any toll balance through the agency's own website rather than a texted link.",
-          "source_url": "https://www.ic3.gov/PSA/2024/PSA240412",
-          "quote": "Check your account using the toll service's legitimate website.",
+          "point": "The FTC advises verifying through contact details you know are real, not the ones in the text.",
+          "source_url": "https://consumer.ftc.gov/consumer-alerts/2025/01/got-text-about-unpaid-tolls-its-probably-scam",
+          "quote": "Reach out to the state\u2019s tolling agency using a phone number or website you know is real \u2014 not the info from the text.",
           "verified": true,
           "official": true,
           "self_cited": false
-        },
-        {
-          "point": "The local Mobility Authority, which runs toll roads near Leander, says its own texts do not include balances, unlike this message.",
-          "source_url": "https://www.wilcosun.com/news-round-rock-leander-cedar-park/mobility-authority-alerts-customers-smishing-scam",
-          "quote": "CTRMA texts do not include balances or ask for personal information.",
-          "verified": true,
-          "official": false,
-          "self_cited": false
         }
       ],
+      "missing": [],
+      "payments": [],
       "next_steps": [
         "Do not pay, sign, click links or call numbers because this message or person asked you to.",
         "Contact the organization using a number or website you look up yourself.",
         "Forward scam texts to 7726, and report fraud at reportfraud.ftc.gov.",
         "If you already paid, call your bank or card company now."
       ],
-      "searched": [
-        "FBI IC3 warning unpaid toll text message scam smishing 2026",
-        "FTC consumer alert fake toll road text messages unpaid toll scam",
-        "TxTag official website Central Texas Regional Mobility Authority how TxTag contacts customers unpaid toll notices and whether TxTag was replaced or taken over by another agency",
-        "Leander Texas Williamson County TxTag fake toll text scam reports 2026"
+      "links": [
+        {
+          "domain": "txtag-pay.example",
+          "status": "unconfirmed",
+          "ascii": "txtag-pay.example"
+        }
       ],
-      "pages_read": 12
+      "searched": [
+        "FBI IC3 warning unpaid toll text message smishing scam 2026",
+        "FTC consumer alert fake toll text messages unpaid toll scam",
+        "TxTag official website Texas Department of Transportation how TxTag contacts customers unpaid tolls text messages Central Texas Regional Mobility Authority",
+        "Leander Texas fake TxTag toll text scam reports Williamson County"
+      ],
+      "pages_read": 12,
+      "checks": [
+        {
+          "name": "Urgency",
+          "found": true,
+          "words": "today"
+        },
+        {
+          "name": "Payment request",
+          "found": true,
+          "words": "Pay"
+        },
+        {
+          "name": "Link",
+          "found": true,
+          "words": "txtag-pay.example"
+        }
+      ]
     }
   },
   "roofer": {
     "message": "A man at my door says hail damaged my roof. He can start today if I pay half up front in cash, and says he will cover my insurance deductible.",
     "city": "Leander",
-    "saved_at": "Dec 12, 12:19 PM",
+    "saved_at": "Dec 12, 01:10 PM",
     "result": {
       "verdict": "warning_signs",
-      "summary": "The message has two features that Texas state guidance names as fraud warning signs: a contractor offering to cover the insurance deductible, and a demand for half the payment in cash before work begins. The unsolicited door-to-door approach right after hail also matches the pattern that state consumer guidance says to be wary of. Check the contractor's references, get more than one written estimate, and talk to your insurer before agreeing to anything.",
+      "summary": "The offer to cover your insurance deductible is illegal for a contractor in Texas without your insurer's consent, and Texas officials list it as a fraud warning sign. Asking for half the cost in cash before any work, from an unsolicited door-to-door visitor, also matches the warnings on state pages. This does not prove the man is dishonest, but you should not agree to anything until you have checked the contractor and your insurer.",
       "red_flags": [
         {
-          "flag": "Offer to cover the insurance deductible. Texas state guidance says contractors waiving or absorbing a deductible is illegal.",
+          "flag": "Offer to cover the insurance deductible, which Texas law bars contractors from doing",
           "message_quote": "says he will cover my insurance deductible"
         },
         {
-          "flag": "Large upfront payment demanded in cash, before any work is done. State guidance says not to pay in full up front and to be wary of paying before work begins.",
+          "flag": "Large up-front payment demanded, in cash, before work starts",
           "message_quote": "if I pay half up front in cash"
         },
         {
-          "flag": "Unsolicited door-to-door contractor claiming damage and pushing to start immediately, which state guidance says to be wary of.",
+          "flag": "Unsolicited door-to-door visit after a storm, with pressure to start right away",
           "message_quote": "A man at my door says hail damaged my roof. He can start today"
         }
       ],
       "evidence": [
         {
-          "point": "The Texas Department of Insurance tells homeowners to avoid contractors who offer to waive the deductible and says doing so is illegal under state law.",
-          "source_url": "https://www.tdi.texas.gov/tips/after-hail-or-windstorms.html",
-          "quote": "Avoid contractors who offer to waive your deductible. It\u2019s illegal to waive a homeowners deductible under state law.",
+          "point": "Texas Department of Insurance says contractors may not waive, rebate or absorb a deductible.",
+          "source_url": "https://www.tdi.texas.gov/Consumer/storms/documents/roofing-and-insurance-know-the-law.pdf",
+          "quote": "It\u2019s also illegal in Texas for a contractor to offer to waive, rebate, or absorb a property policyholder\u2019s deductible.",
           "verified": true,
           "official": true,
           "self_cited": false
         },
         {
-          "point": "State guidance warns against paying up front and advises getting more than one bid.",
-          "source_url": "https://www.tdi.texas.gov/tips/after-hail-or-windstorms.html",
-          "quote": "Don't pay in full up front. And don\u2019t make your final payment until work is done.",
+          "point": "The state consumer office warns about deductible waiver offers.",
+          "source_url": "https://www.opic.texas.gov/news/contractor-fraud",
+          "quote": "It is illegal for contractors to offer to waive the deductible without your insurer\u2019s consent.",
           "verified": true,
           "official": true,
           "self_cited": false
         },
         {
-          "point": "The Office of Public Insurance Counsel warns about out-of-town door-to-door contractors who want a contract signed on the spot.",
+          "point": "The state consumer office warns about paying before work begins and about out-of-town door-to-door contractors.",
           "source_url": "https://www.opic.texas.gov/news/contractor-fraud",
           "quote": "Be wary of contractors from out of town going door-to-door, especially if they want you to sign a contract on the spot.",
           "verified": true,
@@ -120,12 +142,21 @@
           "self_cited": false
         },
         {
-          "point": "State guidance says it is illegal for a contractor to offer to waive, rebate, or absorb a deductible, and that insurers can ask for proof the deductible was paid.",
-          "source_url": "https://www.tdi.texas.gov/Consumer/storms/documents/roofing-and-insurance-know-the-law.pdf",
-          "quote": "It\u2019s also illegal in Texas for a contractor to offer to waive, rebate, or absorb a property policyholder\u2019s deductible.",
+          "point": "TDI hail guidance tells homeowners not to pay in full up front and to avoid contractors who waive deductibles.",
+          "source_url": "http://www.tdi.texas.gov/tips/after-hail-or-windstorms.html",
+          "quote": "Avoid contractors who offer to waive your deductible. It\u2019s illegal to waive a homeowners deductible under state law.",
           "verified": true,
           "official": true,
           "self_cited": false
+        }
+      ],
+      "missing": [],
+      "payments": [
+        {
+          "type": "Large upfront cash",
+          "words": "half up front in cash",
+          "sentence": "He can start today if I pay half up front in cash, and says he will cover my insurance deductible.",
+          "mention": false
         }
       ],
       "next_steps": [
@@ -134,43 +165,81 @@
         "Forward scam texts to 7726, and report fraud at reportfraud.ftc.gov.",
         "If you already paid, call your bank or card company now."
       ],
+      "links": [],
       "searched": [
-        "roofing storm chaser scam warning door-to-door hail damage cash upfront deductible waiver",
-        "Texas Attorney General OR BBB warning roofing contractor pays insurance deductible illegal Texas Insurance Code",
-        "Texas Department of Insurance how to verify roofing contractor, how insurers contact homeowners about hail claims",
-        "Leander Texas door-to-door roofing contractor hail storm scam reports Williamson County"
+        "roofing storm chaser scam warning cash upfront hail damage door-to-door contractor",
+        "Texas Attorney General OR BBB warning roofing contractor pays insurance deductible illegal Texas",
+        "Texas Department of Insurance roofing contractor deductible rebate law Texas Insurance Code 707 how to verify contractor",
+        "Leander Texas hail storm roofing contractor scam door-to-door local news"
       ],
-      "pages_read": 12
+      "pages_read": 12,
+      "checks": [
+        {
+          "name": "Urgency",
+          "found": true,
+          "words": "today"
+        },
+        {
+          "name": "Payment request",
+          "found": true,
+          "words": "half up front in cash"
+        },
+        {
+          "name": "Link",
+          "found": false,
+          "words": ""
+        }
+      ]
     }
   },
   "jury duty": {
     "message": "Your county jury duty was missed. Pay the fine today with gift cards to cancel the arrest warrant.",
     "city": "Leander",
-    "saved_at": "Dec 12, 12:18 PM",
+    "saved_at": "Dec 12, 01:11 PM",
     "result": {
       "verdict": "warning_signs",
-      "summary": "The message matches a well-documented jury duty scam. It claims a missed jury duty, threatens an arrest warrant, and demands same-day payment by gift card. Williamson County, which includes Leander, says it never demands payment by phone, and the FBI says missed jury duty is handled by mail.",
+      "summary": "The message matches a well-known jury duty scam. It threatens arrest and demands same-day payment by gift card, and government sources say courts never demand payment this way. Leander is in Williamson County, whose courts say they will never ask for payment over the phone, and no official domain is involved because the message has no link.",
       "red_flags": [
         {
-          "flag": "Demands payment in gift cards, a method courts and law enforcement do not accept",
+          "flag": "Demands payment with gift cards, a method only scammers insist on",
           "message_quote": "Pay the fine today with gift cards"
         },
         {
-          "flag": "Threatens an arrest warrant to create fear and pressure",
+          "flag": "Threatens arrest to create fear and urgency",
           "message_quote": "to cancel the arrest warrant"
         },
         {
-          "flag": "Urgent deadline that leaves no time to verify with the court",
-          "message_quote": "Pay the fine today"
-        },
-        {
-          "flag": "Unsolicited claim of missed jury duty, with no court name, case details or summons reference",
+          "flag": "Claims a missed jury duty with no summons, case number, court name or county named",
           "message_quote": "Your county jury duty was missed."
         }
       ],
       "evidence": [
         {
-          "point": "Williamson County's own page says jury duty scam calls do not come from the county and that it never asks for phone payment.",
+          "point": "The FTC says only scammers insist on gift cards and similar payment methods, and that courts never demand payment by phone.",
+          "source_url": "https://consumer.ftc.gov/node/333071",
+          "quote": "Only scammers say you can only pay with a [payment app]",
+          "verified": false,
+          "official": true,
+          "self_cited": false
+        },
+        {
+          "point": "The FTC says courts and government agencies do not demand payment over the phone.",
+          "source_url": "https://consumer.ftc.gov/node/333071",
+          "quote": "Courts never demand payment over the phone. In fact, no government agency will.",
+          "verified": true,
+          "official": true,
+          "self_cited": false
+        },
+        {
+          "point": "The Williamson County District Clerk says it will never ask for gift cards to clear a jury-duty warrant.",
+          "source_url": "https://www.wilcotx.gov/309/District-Clerk",
+          "quote": "Williamson County District and County Courts as per a longstanding policy will never call an individual and ask for money, gift cards, money orders, etc.",
+          "verified": true,
+          "official": true,
+          "self_cited": false
+        },
+        {
+          "point": "Williamson County JP1 warns that missed-jury-duty payment demands are not from the county.",
           "source_url": "https://www.wilcotx.gov/588/Jury-Duty-at-JP-Precinct-1",
           "quote": "Williamson County and JP1 will NEVER call you and ask for a payment over the phone.",
           "verified": true,
@@ -178,36 +247,21 @@
           "self_cited": false
         },
         {
-          "point": "The county courts and clerk say they never demand payment of a failure-to-appear fine by phone.",
+          "point": "The county says its court staff will not demand payment of a failure-to-appear fine.",
           "source_url": "https://www.wilcotx.gov/321/Jury-Duty",
-          "quote": "We will never demand payment over the phone of a fine for failure to appear, including the placing of any amount of money on a green dot card to pay any fine.",
+          "quote": "We will never demand payment over the phone of a fine for failure to appear",
           "verified": true,
           "official": true,
           "self_cited": false
-        },
+        }
+      ],
+      "missing": [],
+      "payments": [
         {
-          "point": "The FBI says a person who misses jury duty gets mail, not a phone call, and that scammers ask for gift or prepaid cards.",
-          "source_url": "https://www.fbi.gov/contact-us/field-offices/atlanta/news/jury-duty-scammers-target-georgians",
-          "quote": "If someone summoned for jury duty fails to appear, that person will receive correspondence by U.S. Mail, not by phone or e-mail.",
-          "verified": true,
-          "official": true,
-          "self_cited": false
-        },
-        {
-          "point": "A 2026 news report says the Williamson County Sheriff's Office does not accept gift cards or other unusual payments to avoid arrest.",
-          "source_url": "https://cw39.com/crime/jury-duty-scam-warning",
-          "quote": "The agency also said it does not accept gift cards, cryptocurrency, wire transfers or payment apps to avoid arrest.",
-          "verified": true,
-          "official": false,
-          "self_cited": false
-        },
-        {
-          "point": "The FCC describes the same scam pattern of a missed-jury-duty arrest warrant plus a fine paid with gift or prepaid cards.",
-          "source_url": "https://www.fcc.gov/avoid-shakedown-fake-jury-duty-calls",
-          "quote": "\"The scammers are requesting store gift cards, pre-paid debit cards or money orders for court costs and fines,\"",
-          "verified": true,
-          "official": true,
-          "self_cited": false
+          "type": "Gift card",
+          "words": "gift cards",
+          "sentence": "Pay the fine today with gift cards to cancel the arrest warrant.",
+          "mention": false
         }
       ],
       "next_steps": [
@@ -216,13 +270,31 @@
         "Forward scam texts to 7726, and report fraud at reportfraud.ftc.gov.",
         "If you already paid, call your bank or card company now."
       ],
+      "links": [],
       "searched": [
-        "jury duty scam gift cards arrest warrant missed jury duty fine FTC warning",
-        "fake jury duty phone call scam pay fine gift cards US Courts official warning",
-        "Williamson County Texas jury service official website how court contacts jurors missed jury duty",
-        "Leander Texas Williamson County jury duty scam reports warning sheriff"
+        "jury duty scam gift cards arrest warrant FTC warning",
+        "fake jury duty phone call scam pay fine gift card Texas courts warning",
+        "Williamson County Texas jury duty how court contacts jurors official website",
+        "Leander Texas Williamson County jury duty scam reports 2026"
       ],
-      "pages_read": 12
+      "pages_read": 12,
+      "checks": [
+        {
+          "name": "Urgency",
+          "found": true,
+          "words": "today"
+        },
+        {
+          "name": "Payment request",
+          "found": true,
+          "words": "gift cards"
+        },
+        {
+          "name": "Link",
+          "found": false,
+          "words": ""
+        }
+      ]
     }
   }
 }

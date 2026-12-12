@@ -22,6 +22,10 @@ returns:
 
 - a verdict: warning signs, matches official information, or can't verify
 - the words in the message that are red flags, highlighted
+- where each link really goes, compared with the official website only when a government page
+  supports it
+- an alert, decided by code, for gift card, cryptocurrency, wire or upfront cash demands
+- a family warning to copy, with nothing from the message in it
 - what to do now, plus recovery steps quoted from the FTC if you already paid or clicked
 - for "can't verify", what was missing and how to check it
 - evidence: quotes with links, marked as government or other source

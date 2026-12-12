@@ -22,13 +22,14 @@ When the verdict appears, point at each part:
 > "Red: warning signs. Each red flag quotes the message itself. Then what to do now. And the
 > evidence: the exact words, with a link, marked government or other source."
 
+**Point at "Where the links really go".**
+> "The code also shows where the link really goes, without opening it. It names the right
+> website only when a government page supports it."
+
 **Point at the first government card.**
 
 **Point at "Already paid or clicked?" (don't click it).**
 > "And if you already paid or clicked, recovery steps quoted from the FTC are one tap away."
-
-If the summary mentions the Harris County Toll Road Authority:
-> "It also found that TxTag accounts moved to Harris County. That is why live search matters."
 
 ## 1:20 - 1:50  Why code can overrule the model
 > "Claude only proposes the verdict. Code decides how strong it can be. A quote that is not on
@@ -64,13 +65,13 @@ Start a phone stopwatch with your first word and tap "lap" at the end of each pa
 | Why code can overrule ("...worse than none.") | 1:50 | | |
 | Limits and next ("...that lookup.") | 2:00 | | |
 
-The script is about 220 spoken words. At a calm 140 words a minute that is about 95 seconds of
+The script is about 230 spoken words. At a calm 140 words a minute that is about 95 seconds of
 talking, which leaves about 25 seconds for clicks, pointing and waiting on the live run.
 
 **If you run over, cut in this order:**
-1. "It also found that TxTag accounts moved to Harris County. That is why live search matters." (about 7 seconds)
-2. "A scam checker that guesses 'safe' is worse than none." (about 4 seconds)
-3. "This is a made-up example." (about 2 seconds)
+1. "A scam checker that guesses 'safe' is worse than none." (about 4 seconds)
+2. "This is a made-up example." (about 2 seconds)
+3. "It names the right website only when a government page supports it." (about 5 seconds)
 
 **Pass:** both runs end by 2:00 without rushing. If the verdict has not appeared when you finish
 narrating the steps, wait. At 40 seconds, switch to the saved result.
