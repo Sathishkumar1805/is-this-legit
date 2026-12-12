@@ -177,7 +177,7 @@ def check_links(message: str, claim: dict, pages: dict[str, str]) -> list[dict]:
             item["ascii"] = name
         if supported:
             item.update(status="matches" if on_domain(name, [official]) else "differs",
-                        official=official, organization=str(claim.get("organization", ""))[:80],
+                        official=official, organization=str(claim.get("organization", "")).split(",")[0].strip()[:120],
                         source_url=source, quote=plain(quote))
         found.append(item)
     return found
