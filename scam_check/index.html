@@ -14,10 +14,6 @@
   #go { background: #0b57d0; border-color: #0b57d0; color: #fff; font-weight: 600; }
   textarea { width: 100%; min-height: 120px; }
   .row { display: flex; gap: 8px; margin: 10px 0; flex-wrap: wrap; align-items: center; }
-  .row label { flex: 1 1 100%; min-width: 0; }
-  #shot { width: 100%; min-width: 0; }
-  #city { flex: 1 1 160px; }
-  #go { flex: 0 0 auto; min-width: 130px; }
   small { display: block; color: #57606a; font-size: 14px; }
   .error { background: #ffebe9; color: #a40e26; border: 2px solid #a40e26; border-radius: 8px; padding: 12px 16px; font-size: 17px; }
   p.error { margin: 16px 0; }
@@ -63,14 +59,29 @@
   .pay.mention { border: 2px solid #bf8700; background: #fff8e5; color: #5c3900; }
   .pay p { margin: 4px 0; }
   .share { width: 100%; min-height: 190px; margin-top: 8px; font-size: 15px; }
-  .risks { list-style: none; padding: 0; margin: 12px 0 4px; }
-  .risks li { display: flex; flex-wrap: wrap; gap: 4px 12px; background: #fff; border: 1px solid #d8dee4; border-radius: 8px; padding: 8px 14px; }
-  .risks b { flex: 0 0 150px; }
+  .risks { list-style: none; padding: 0; margin: 18px 0 4px; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+  .risks li { background: #fff; border: 1px solid #d8dee4; border-radius: 8px; padding: 8px 12px; margin: 0; }
+  .risks li.found { border-color: #a40e26; }
+  .risks b { display: block; font-size: 14px; }
   .risks .found span { color: #a40e26; font-weight: 700; }
   .risks .none span { color: #57606a; }
+  summary .badge { display: table; margin-bottom: 4px; }
   .badge { display: inline-block; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 2px 10px; margin-right: 8px;
     border: 1px solid #8c959f; background: #f6f8fa; color: #424a53; }
   .badge.gov { border-color: #116329; background: #dafbe1; color: #116329; }
+  #where { font: inherit; padding: 9px 14px; border: 1px solid #8c959f; border-radius: 8px; background: #fff; }
+  #locate { min-height: 48px; }
+  .report { background: #fff; border: 2px solid #0b57d0; border-radius: 14px; padding: 16px 18px; margin: 20px 0 8px; }
+  #out .report h3 { margin-top: 0; }
+  .report h3 { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; }
+  .report h3 span { flex: 0 0 40px; height: 40px; border-radius: 50%; background: #0b57d0; color: #fff; display: grid; place-items: center; }
+  .report h4 { margin: 14px 0 4px; font-size: 16px; }
+  .report a { display: flex; align-items: center; min-height: 52px; margin: 8px 0; padding: 10px 16px; border: 1px solid #0b57d0;
+    border-radius: 10px; color: #0b57d0; font-weight: 600; text-decoration: none; }
+  .report a:hover { background: #eef4fd; }
+  .report a:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
+  .report .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 10px; }
+  @media (max-width: 480px) { .report { padding: 14px; } .report .links { grid-template-columns: 1fr; } }
   .link { background: #fff; border: 1px solid #d8dee4; border-left: 6px solid #bf8700; border-radius: 8px; padding: 10px 16px; margin: 8px 0; }
   .link.differs { border-left-color: #a40e26; }
   .link p { margin: 2px 0; }
@@ -84,6 +95,17 @@
     .verdict { font-size: 23px; padding: 16px 14px; gap: 12px; }
     .icon { flex-basis: 42px; height: 42px; font-size: 24px; }
   }
+  .lead { margin: 0 0 12px; }
+  .shot { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin: 10px 0 4px; font-size: 15px; }
+  .shot input { flex: 1 1 220px; min-width: 0; border: 0; padding: 4px 0; font-size: 15px; }
+  #go { display: block; width: 100%; min-height: 52px; margin: 12px 0; font-size: 19px; }
+  .place { border: 0; border-top: 1px solid #d8dee4; margin: 0; padding: 10px 0 0; min-width: 0; }
+  .place legend { padding: 0 8px 0 0; font-size: 14px; font-weight: 700; color: #57606a; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: end; margin-bottom: 8px; }
+  .fields label { display: flex; flex-direction: column; gap: 3px; font-size: 14px; color: #57606a; }
+  .fields input, .fields select { width: 100%; min-height: 48px; font-size: 16px; color: #1f2328; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+  .actions button { flex: 1 1 240px; min-height: 48px; font-weight: 600; }
   /* layout polish */
   body { background: #f3f5f8; max-width: 760px; }
   header { display: flex; gap: 14px; align-items: center; margin-bottom: 18px; }
@@ -97,32 +119,39 @@
   .samples button { font-size: 14px; min-height: 36px; padding: 5px 14px; border-radius: 999px; }
   textarea { background: #fbfcfd; }
   textarea:focus, input:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
-  #go { flex: 1 0 160px; font-size: 19px; }
-  #city { flex: 0 1 200px; }
   #saved { justify-content: flex-end; gap: 4px 12px; }
   #saved:not(:empty)::before { content: "Backup:"; color: #57606a; font-size: 14px; }
   #saved button { min-height: 32px; padding: 2px 4px; border: 0; background: none; color: #0b57d0; text-decoration: underline; }
   #out h3 { font-size: 18px; margin-top: 26px; }
   details, .message { background: #fff; }
   #paid { margin-top: 24px; }
-  @media (max-width: 480px) { .panel { padding: 14px; } #city, #go { flex: 1 1 100%; } .samples > button { flex: 0 0 auto; } #saved { justify-content: flex-start; } }
+  @media (max-width: 480px) { .panel { padding: 14px; } .samples > button { flex: 0 0 auto; } #saved { justify-content: flex-start; } }
 </style>
 <header>
   <div class="logo" aria-hidden="true">?</div>
   <div><h1>Is This Legit?</h1><p>Check before you click or pay.</p></div>
 </header>
 <div class="panel">
-<p style="margin-top:0">Paste a suspicious text, email, flyer or business pitch. Remove your personal details first.</p>
+<p class="lead">Paste a text, email, flyer or sales pitch. Remove your personal details first.</p>
 <div class="row samples"><span>Try a sample:</span>
   <button type="button" data-s="TxTag: You have an unpaid toll of $6.99. Pay today to avoid a $50 late fee: http://txtag-pay.example">Toll text</button>
   <button type="button" data-s="A man at my door says hail damaged my roof. He can start today if I pay half up front in cash, and says he will cover my insurance deductible.">Roofer</button>
   <button type="button" data-s="Your county jury duty was missed. Pay the fine today with gift cards to cancel the arrest warrant.">Jury duty call</button>
 </div>
 <form>
-  <textarea id="msg" required aria-label="Message to check"></textarea>
-  <div class="row"><label>Or upload a screenshot: <input type="file" id="shot" accept="image/*"></label></div>
+  <textarea id="msg" required aria-label="Message to check" placeholder="Paste the message here"></textarea>
+  <div class="shot"><label for="shot">Or upload a screenshot</label><input type="file" id="shot" accept="image/*"></div>
   <small id="shotNote">The picture is sent to Claude as it is, so crop out personal details first.</small>
-  <div class="row"><input id="city" value="Leander" required aria-label="City"><button id="go">Check it</button></div>
+  <button id="go">Check it</button>
+  <fieldset class="place">
+    <legend>Your area</legend>
+    <div class="fields">
+      <label>City<input id="city" value="Leander" required></label>
+      <label>State<select id="where"><option value="tx">Texas</option><option value="other">Another state</option></select></label>
+      <button type="button" id="locate">&#x1F4CD; Use my location</button>
+    </div>
+    <small id="locateNote" role="status">Your coordinates stay in this browser. A city filled in from them is sent with your check. Your browser may use its own location service.</small>
+  </fieldset>
 </form>
 </div>
 <div id="saved" class="row"></div>
@@ -219,10 +248,10 @@ function highlight(message, quotes) {
 }
 // Built only from the fixed verdict wording and next steps, so nothing from the message
 // (names, numbers, links, businesses) can end up in it.
-function familyWarning(v, steps) {
+function familyWarning(v, steps, actions) {
   const text = ["Heads up, family: I checked a suspicious message with Is This Legit?",
     `Result: ${v.label}.`, v.action, "What to do if you get one like it:", ...steps.map(s => "- " + s)].join("\n");
-  const button = add("button", "Copy family warning");
+  const button = add("button", "Copy family warning", actions);
   button.type = "button";
   const status = add("small", "");
   status.setAttribute("role", "status");
@@ -242,6 +271,95 @@ function familyWarning(v, steps) {
     }
   };
 }
+// Where to report. The dropdown decides what is shown; nothing about location leaves the browser.
+function reportCard() {
+  const card = add("section", "", out, "report");
+  card.id = "report";
+  fillReport(card);
+}
+function fillReport(card) {
+  card.textContent = "";
+  const title = add("h3", "", card);
+  add("span", "\u2691", title).setAttribute("aria-hidden", "true");
+  title.appendChild(document.createTextNode("Report it"));
+  let group;
+  const heading = text => { add("h4", text, card); group = add("div", "", card, "links"); };
+  const link = (text, href) => {
+    const a = add("a", text, group);
+    a.href = href;
+    if (href.startsWith("https:")) { a.target = "_blank"; a.rel = "noopener"; }
+  };
+  if (document.getElementById("where").value === "tx") {
+    heading("Texas: Attorney General, Consumer Protection");
+    link("Call 1-800-621-0508", "tel:+18006210508");
+    link("File a consumer complaint online", "https://www.texasattorneygeneral.gov/consumer-protection/file-consumer-complaint");
+    add("small", "Complaints are public. Don't include SSN or account numbers.", card);
+  }
+  heading("Everyone");
+  link("Report fraud to the FTC: reportfraud.ftc.gov", "https://reportfraud.ftc.gov");
+  link("Report internet crime to the FBI: ic3.gov", "https://www.ic3.gov");
+}
+// A rough outline of Texas as [longitude, latitude] points. Near the border it can be wrong,
+// which is why the dropdown can always be changed.
+const TEXAS = [[-103.04, 36.5], [-100, 36.5], [-100, 34.56], [-99.2, 34.35], [-98.5, 34.1], [-97.2, 33.9], [-96, 33.85],
+  [-94.48, 33.64], [-94.04, 33.55], [-94.04, 31.99], [-93.53, 31.2], [-93.7, 30.3], [-93.84, 29.7], [-94.7, 29.3],
+  [-96.4, 28.4], [-97.4, 27.3], [-97.15, 25.95], [-97.6, 25.84], [-99, 26.4], [-99.6, 27.5], [-100.65, 28.7],
+  [-101.4, 29.77], [-102.4, 29.77], [-103.1, 28.98], [-104.4, 29.55], [-104.9, 30.6], [-106.65, 31.75],
+  [-106.65, 32], [-103.06, 32]];
+function inTexas(x, y) {
+  let inside = false;
+  for (let i = 0, j = TEXAS.length - 1; i < TEXAS.length; j = i++) {
+    const [ax, ay] = TEXAS[i], [bx, by] = TEXAS[j];
+    if ((ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax) inside = !inside;
+  }
+  return inside;
+}
+// Approximate city centres, checked in the browser so no coordinates are sent anywhere.
+const CITIES = [["Leander", 30.579, -97.853], ["Cedar Park", 30.505, -97.82], ["Liberty Hill", 30.665, -97.922],
+  ["Round Rock", 30.508, -97.679], ["Georgetown", 30.633, -97.678], ["Pflugerville", 30.439, -97.62], ["Hutto", 30.543, -97.547],
+  ["Taylor", 30.571, -97.409], ["Lago Vista", 30.46, -97.988], ["Austin", 30.267, -97.743], ["Buda", 30.085, -97.84],
+  ["Kyle", 29.989, -97.877], ["San Marcos", 29.883, -97.941], ["New Braunfels", 29.703, -98.124], ["San Antonio", 29.424, -98.494],
+  ["Killeen", 31.117, -97.728], ["Temple", 31.098, -97.343], ["Waco", 31.549, -97.147], ["College Station", 30.628, -96.334],
+  ["Houston", 29.76, -95.37], ["Dallas", 32.777, -96.797], ["Fort Worth", 32.755, -97.331], ["Arlington", 32.736, -97.108],
+  ["Plano", 33.02, -96.699], ["Frisco", 33.151, -96.824], ["El Paso", 31.762, -106.485], ["Corpus Christi", 27.801, -97.396],
+  ["Lubbock", 33.578, -101.855], ["Amarillo", 35.222, -101.831], ["Laredo", 27.531, -99.48], ["Brownsville", 25.901, -97.497],
+  ["McAllen", 26.203, -98.23], ["Abilene", 32.449, -99.733], ["Midland", 31.997, -102.078], ["Odessa", 31.846, -102.368],
+  ["Tyler", 32.351, -95.301], ["Beaumont", 30.08, -94.127]];
+// The closest listed city, only if it is within about 12 km.
+function nearbyCity(x, y) {
+  const km = ([, lat, lon]) => 111 * Math.hypot(lat - y, (lon - x) * Math.cos(y * Math.PI / 180));
+  const best = CITIES.reduce((a, b) => km(b) < km(a) ? b : a);
+  return km(best) <= 12 ? best[0] : null;
+}
+// A choice made by hand beats a location answer that arrives later.
+let picks = 0;
+const whereChanged = () => { const card = document.getElementById("report"); if (card) fillReport(card); };
+document.getElementById("where").onchange = () => { picks++; whereChanged(); };
+document.getElementById("locate").onclick = () => {
+  const note = document.getElementById("locateNote"), asked = picks;
+  const cityBox = document.getElementById("city"), typed = cityBox.value;
+  // The browser says why: 1 = not allowed, 2 = no position available, 3 = too slow.
+  const failed = error => {
+    const why = { 1: "Location is blocked for this page. Allow it in your browser and in your computer's location settings.",
+      2: "Your computer could not work out where it is. Check that location services and Wi-Fi are on.",
+      3: "Finding your location took too long." };
+    note.textContent = `${why[error && error.code] || "This browser cannot share a location."} You can choose from the list instead.`;
+  };
+  if (!navigator.geolocation) return failed();
+  note.textContent = "Checking your location in this browser...";
+  navigator.geolocation.getCurrentPosition(position => {
+    if (asked !== picks) return;
+    // Used once, here. The coordinates are not kept, sent or logged.
+    const { longitude, latitude } = position.coords;
+    const texas = inTexas(longitude, latitude), city = texas ? nearbyCity(longitude, latitude) : null;
+    if (city && cityBox.value === typed) cityBox.value = city;
+    document.getElementById("where").value = texas ? "tx" : "other";
+    note.textContent = city ? `Looks like ${city}, Texas. If that is wrong, change it.`
+      : texas ? "Looks like Texas, but not close to a city we know. Type your city."
+      : "Looks like another state. If that is wrong, change it in the list.";
+    whereChanged();
+  }, failed, { timeout: 20000, maximumAge: 600000 });
+};
 // Pattern checks done by code. "Not detected" is never shown as safe or in green.
 function riskList(items) {
   if (!items.length) return;
@@ -303,16 +421,17 @@ function show(data, message) {
   add("span", v.label, banner);
   add("div", v.action, out, "action");
   payments(data.payments || []);
-  riskList(data.checks || []);
-  const help = add("button", "Already paid or clicked? See recovery steps");
+  const actions = add("div", "", out, "actions");
+  const help = add("button", "Already paid or clicked? See recovery steps", actions);
   help.type = "button";
   help.onclick = () => {
     const panel = document.getElementById("paid");
     panel.open = true;
     panel.scrollIntoView();
   };
-  familyWarning(v, data.next_steps);
+  familyWarning(v, data.next_steps, actions);
   add("p", data.summary);
+  riskList(data.checks || []);
   if (data.missing && data.missing.length) {
     add("h3", "What was missing, and how to check it");
     data.missing.forEach(m => {
@@ -322,7 +441,6 @@ function show(data, message) {
       if (m.source === "claude") add("small", "Suggested by Claude, not checked by code.", box);
     });
   }
-  links(data.links || []);
   highlight(message, data.red_flags.map(f => f.message_quote));
   if (data.red_flags.length) {
     add("h3", "Red flags in the message");
@@ -332,6 +450,7 @@ function show(data, message) {
       add("q", f.message_quote, li);
     });
   }
+  links(data.links || []);
   list("What to do now", data.next_steps);
   const shown = (data.evidence || []).filter(x => x.verified && !x.self_cited);
   add("h3", `Evidence (${shown.length} quotes found on their pages, ${data.pages_read} pages read)`);
@@ -349,6 +468,7 @@ function show(data, message) {
       a.href = x.source_url; a.target = "_blank"; a.rel = "noopener";
     }
   });
+  reportCard();
 }
 // Backup results from earlier real runs, always labeled so nobody mistakes them for a live check.
 fetch("/saved").then(res => res.json()).then(saved => {
@@ -413,6 +533,7 @@ document.querySelector("form").onsubmit = async (e) => {
   add("p", "Checking live sources. This can take a minute.");
   const steps = add("ul", "", out, "checklist");
   steps.setAttribute("aria-live", "polite");
+  out.scrollIntoView();
   try {
     const res = await fetch("/check", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ city: document.getElementById("city").value, message }) });

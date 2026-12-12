@@ -61,6 +61,12 @@ uv run scam_check/app.py --cli "You owe an unpaid toll, pay at http://..." --cit
 
 ## After the verdict
 
+- "Report it" shows where to report: the Texas Attorney General for Texas, and the FTC and
+  FBI (ic3.gov) for everyone. "Use my location" only preselects Texas or another state, using a
+  rough outline checked inside the browser. In Texas it also fills the city box from a short
+  built-in list. The coordinates are not sent or saved by this app, but the city name is sent
+  with a check, like a typed one.
+
 - "Copy family warning" copies the verdict and next steps only: nothing from the message, no
   names, links or businesses.
 
