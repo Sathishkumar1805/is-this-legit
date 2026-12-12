@@ -1,0 +1,314 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is This Legit?</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font: 17px/1.55 system-ui, sans-serif; max-width: 720px; margin: 24px auto; padding: 0 16px 40px;
+    color: #1f2328; overflow-wrap: anywhere; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; }
+  h3 { margin: 24px 0 8px; }
+  textarea, input, button { font: inherit; padding: 9px 14px; border: 1px solid #8c959f; border-radius: 8px; max-width: 100%; }
+  button { min-height: 44px; background: #f6f8fa; color: inherit; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: default; }
+  #go { background: #0b57d0; border-color: #0b57d0; color: #fff; font-weight: 600; }
+  textarea { width: 100%; min-height: 120px; }
+  .row { display: flex; gap: 8px; margin: 10px 0; flex-wrap: wrap; align-items: center; }
+  .row label { flex: 1 1 100%; min-width: 0; }
+  #shot { width: 100%; min-width: 0; }
+  #city { flex: 1 1 160px; }
+  #go { flex: 0 0 auto; min-width: 130px; }
+  small { display: block; color: #57606a; font-size: 14px; }
+  #saved button { font-size: 14px; }
+  .saved { background: #eaeef2; border: 2px dashed #57606a; border-radius: 8px; padding: 10px 14px; margin-top: 16px; font-weight: 700; }
+
+  .verdict { display: flex; align-items: center; gap: 16px; padding: 22px 20px; border: 2px solid; border-radius: 12px;
+    font-size: 28px; line-height: 1.2; font-weight: 800; margin: 16px 0 0; }
+  .icon { flex: 0 0 52px; height: 52px; display: grid; place-items: center; border-radius: 50%;
+    background: currentColor; font-size: 30px; }
+  .icon span { color: #fff; }
+  .warning_signs { background: #ffebe9; color: #a40e26; }
+  .matches_official { background: #dafbe1; color: #116329; }
+  .cannot_verify { background: #fff8e5; color: #7d4e00; }
+  .action { background: #1f2328; color: #fff; border-radius: 10px; padding: 14px 18px; margin: 10px 0 16px;
+    font-size: 19px; font-weight: 600; }
+
+  .message { white-space: pre-wrap; background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 8px; padding: 12px 16px; margin: 0; }
+  mark { background: #ffd8d3; color: inherit; border-bottom: 2px solid #a40e26; border-radius: 2px; }
+  li { margin: 4px 0; }
+  q { color: #a40e26; }
+
+  .checklist { list-style: none; padding: 0; }
+  .checklist li { display: flex; gap: 10px; align-items: baseline; }
+  .checklist li::before { flex: 0 0 1.2em; text-align: center; }
+  .checklist li.done::before { content: "\2713"; color: #116329; font-weight: 800; }
+  .checklist li.active { font-weight: 600; }
+  .checklist li.active::before { content: "\25D4"; color: #0b57d0; animation: spin 1.2s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .checklist li.active::before { animation: none; } }
+
+  details { border: 1px solid #d0d7de; border-radius: 8px; margin: 8px 0; }
+  summary { cursor: pointer; padding: 12px 16px; }
+  summary small { display: inline-block; margin-right: 8px; font-weight: 700; }
+  details > :not(summary) { margin: 8px 16px 12px; }
+  blockquote { border-left: 4px solid #d0d7de; padding-left: 12px; color: #424a53; }
+  details a { display: block; }
+  details p a { display: inline; }
+  #paid > summary { font-weight: 700; }
+  .gap { border-left: 4px solid #bf8700; padding-left: 12px; margin: 12px 0; }
+  .gap p { margin: 2px 0; }
+
+  @media (max-width: 480px) {
+    body { margin-top: 16px; padding: 0 12px 32px; }
+    h1 { font-size: 26px; }
+    .row > button { flex: 1 1 100%; }
+    .verdict { font-size: 23px; padding: 16px 14px; gap: 12px; }
+    .icon { flex-basis: 42px; height: 42px; font-size: 24px; }
+  }
+</style>
+<h1>Is This Legit?</h1>
+<p>Paste a suspicious text, email, flyer or business pitch. Remove your personal details first.</p>
+<div class="row">
+  <button type="button" data-s="TxTag: You have an unpaid toll of $6.99. Pay today to avoid a $50 late fee: http://txtag-pay.example">Sample: toll text</button>
+  <button type="button" data-s="A man at my door says hail damaged my roof. He can start today if I pay half up front in cash, and says he will cover my insurance deductible.">Sample: roofer</button>
+  <button type="button" data-s="Your county jury duty was missed. Pay the fine today with gift cards to cancel the arrest warrant.">Sample: jury duty call</button>
+</div>
+<form>
+  <textarea id="msg" required aria-label="Message to check"></textarea>
+  <div class="row"><label>Or upload a screenshot: <input type="file" id="shot" accept="image/*"></label></div>
+  <small id="shotNote">The picture is sent to Claude as it is, so crop out personal details first.</small>
+  <div class="row"><input id="city" value="Leander" required aria-label="City"><button id="go">Check it</button></div>
+</form>
+<div id="saved" class="row"></div>
+<details id="paid">
+  <summary>I already paid or clicked</summary>
+  <p>Act quickly. These steps are quoted from the Federal Trade Commission. Pick what happened.</p>
+  <details>
+    <summary>I paid with a credit or debit card</summary>
+    <ol>
+      <li>Credit card: "Report it to the credit card issuer immediately. Use the number on the back of your card or log in to your account online or through their app."</li>
+      <li>Debit card: "Report it to your bank or credit union immediately. Use the number on the back of your card or log in to your account online or through their app."</li>
+      <li>"Ask them to refund your money."</li>
+    </ol>
+    <a href="https://consumer.ftc.gov/articles/what-do-if-you-were-scammed" target="_blank" rel="noopener">Source: FTC, What To Do if You Were Scammed</a>
+  </details>
+  <details>
+    <summary>I gave a password</summary>
+    <p>If you can still log in:</p>
+    <ol>
+      <li>"Create a new, strong password for the account that was compromised. (If you use the same password on another account, change it there, too.)"</li>
+      <li>"Turn on two-factor authentication on the account."</li>
+    </ol>
+    <p>If you can't log in:</p>
+    <a href="https://consumer.ftc.gov/articles/how-recover-your-hacked-email-or-social-media-account" target="_blank" rel="noopener">FTC: how to get back into your hacked account</a>
+    <a href="https://consumer.ftc.gov/articles/what-do-if-you-were-scammed" target="_blank" rel="noopener">Source: FTC, What To Do if You Were Scammed</a>
+  </details>
+  <details>
+    <summary>I paid with a gift card</summary>
+    <ol>
+      <li>"Contact the gift card issuer immediately. Use the number on the back of the card."</li>
+      <li>"Tell them that a scammer tricked you into giving them the card number and PIN."</li>
+      <li>"Ask them to refund your money."</li>
+    </ol>
+    <p>"Keep the gift card and the receipt, if you have it."</p>
+    <a href="https://consumer.ftc.gov/articles/what-do-if-you-were-scammed" target="_blank" rel="noopener">Source: FTC, What To Do if You Were Scammed</a>
+  </details>
+  <details>
+    <summary>I clicked a link or opened an attachment</summary>
+    <p>If it may have downloaded harmful software:</p>
+    <ol>
+      <li>"Update your computer's security software."</li>
+      <li>"Then run a scan and remove anything it identifies as a problem."</li>
+    </ol>
+    <a href="https://consumer.ftc.gov/articles/how-recognize-and-avoid-phishing-scams" target="_blank" rel="noopener">Source: FTC, How To Recognize and Avoid Phishing Scams</a>
+  </details>
+  <p>Then report it: <a href="https://reportfraud.ftc.gov/" target="_blank" rel="noopener">ReportFraud.ftc.gov</a></p>
+</details>
+<div id="out"></div>
+<script>
+const out = document.getElementById("out");
+const verdicts = {
+  warning_signs: { label: "Warning signs found", icon: "!",
+    action: "Stop. Do not pay, sign, click or call. Check with the organization using contact details you look up yourself." },
+  matches_official: { label: "Matches official information", icon: "✓",
+    action: "Before you pay, still contact the organization using a number or website you look up yourself." },
+  cannot_verify: { label: "Can't verify", icon: "?",
+    action: "Treat it as unverified. Do not pay or click until you have confirmed it yourself." },
+};
+document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => document.getElementById("msg").value = b.dataset.s);
+function add(tag, text, parent = out, cls) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  if (cls) el.className = cls;
+  parent.appendChild(el);
+  return el;
+}
+function list(title, items) {
+  add("h3", title);
+  const ul = add("ul", "");
+  items.forEach(i => add("li", i, ul));
+}
+// Marks the quoted words in the message. Matches word by word, like the server's quote check,
+// so differences in capitals or punctuation do not lose a highlight.
+function highlight(message, quotes) {
+  const words = text => [...text.matchAll(/[a-z0-9]+/gi)].map(m => ({ w: m[0].toLowerCase(), from: m.index, to: m.index + m[0].length }));
+  const source = words(message), marked = new Array(message.length).fill(false);
+  quotes.forEach(quote => {
+    const q = words(quote || "");
+    if (!q.length) return;
+    for (let i = 0; i + q.length <= source.length; i++) {
+      if (q.every((x, j) => x.w === source[i + j].w)) marked.fill(true, source[i].from, source[i + q.length - 1].to);
+    }
+  });
+  if (!marked.includes(true)) return;
+  add("h3", "Your message, with red flags highlighted");
+  const box = add("p", "", out, "message");
+  for (let start = 0, i = 1; i <= message.length; i++) {
+    if (i < message.length && marked[i] === marked[start]) continue;
+    const part = message.slice(start, i);
+    if (marked[start]) add("mark", part, box);
+    else box.appendChild(document.createTextNode(part));
+    start = i;
+  }
+}
+function show(data, message) {
+  const v = verdicts[data.verdict];
+  const banner = add("div", "", out, "verdict " + data.verdict);
+  banner.setAttribute("role", "status");
+  const icon = add("div", "", banner, "icon");
+  icon.setAttribute("aria-hidden", "true");
+  add("span", v.icon, icon);
+  add("span", v.label, banner);
+  add("div", v.action, out, "action");
+  const help = add("button", "Already paid or clicked? See recovery steps");
+  help.type = "button";
+  help.onclick = () => {
+    const panel = document.getElementById("paid");
+    panel.open = true;
+    panel.scrollIntoView();
+  };
+  add("p", data.summary);
+  if (data.missing && data.missing.length) {
+    add("h3", "What was missing, and how to check it");
+    data.missing.forEach(m => {
+      const box = add("div", "", out, "gap");
+      add("p", m.what, box);
+      add("p", "How to check: " + m.how, box);
+      if (m.source === "claude") add("small", "Suggested by Claude, not checked by code.", box);
+    });
+  }
+  highlight(message, data.red_flags.map(f => f.message_quote));
+  if (data.red_flags.length) {
+    add("h3", "Red flags in the message");
+    const ul = add("ul", "");
+    data.red_flags.forEach(f => {
+      const li = add("li", f.flag + " ", ul);
+      add("q", f.message_quote, li);
+    });
+  }
+  list("What to do now", data.next_steps);
+  const shown = (data.evidence || []).filter(x => x.verified && !x.self_cited);
+  add("h3", `Evidence (${shown.length} quotes found on their pages, ${data.pages_read} pages read)`);
+  // The first government source starts open; the rest open on tap.
+  const first = shown.find(x => x.official) || shown[0];
+  shown.forEach(x => {
+    const card = add("details", "");
+    card.open = x === first;
+    const head = add("summary", "", card);
+    add("small", x.official ? "Government source" : "Other source", head);
+    head.appendChild(document.createTextNode(x.point));
+    add("blockquote", x.quote, card);
+    if (/^https?:\/\//.test(x.source_url)) {
+      const a = add("a", x.source_url, card);
+      a.href = x.source_url; a.target = "_blank"; a.rel = "noopener";
+    }
+  });
+}
+// Backup results from earlier real runs, always labeled so nobody mistakes them for a live check.
+fetch("/saved").then(res => res.json()).then(saved => {
+  const row = document.getElementById("saved");
+  Object.entries(saved).forEach(([name, s]) => {
+    const b = add("button", "Saved result: " + name, row);
+    b.type = "button";
+    b.onclick = () => {
+      if (document.getElementById("go").disabled) return;
+      document.getElementById("msg").value = s.message;
+      document.getElementById("city").value = s.city;
+      out.textContent = "";
+      const label = add("div", `SAVED RESULT from ${s.saved_at}. This is not a live check.`, out, "saved");
+      show(s.result, s.message);
+      label.scrollIntoView();
+    };
+  });
+});
+// Screenshot: shrink it, have Claude copy out the text, and let the person review it before checking.
+document.getElementById("shot").onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const note = document.getElementById("shotNote"), button = document.getElementById("go");
+  const msg = document.getElementById("msg");
+  button.disabled = e.target.disabled = true;
+  msg.value = "";
+  out.textContent = "";
+  note.textContent = "Reading the screenshot...";
+  try {
+    const picture = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / Math.max(picture.width, picture.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(picture.width * scale);
+    canvas.height = Math.round(picture.height * scale);
+    const draw = canvas.getContext("2d");
+    draw.fillStyle = "#fff";
+    draw.fillRect(0, 0, canvas.width, canvas.height);
+    draw.drawImage(picture, 0, 0, canvas.width, canvas.height);
+    const res = await fetch("/read", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image: canvas.toDataURL("image/jpeg", 0.9).split(",")[1] }) });
+    const data = JSON.parse(await res.text());
+    if (data.error) throw new Error(data.error);
+    msg.value = data.text;
+    note.textContent = "Check the text above, remove personal details, then press Check it.";
+  } catch (err) {
+    note.textContent = "Could not read that image: " + err.message;
+  } finally {
+    button.disabled = e.target.disabled = false;
+    e.target.value = "";
+  }
+};
+document.querySelector("form").onsubmit = async (e) => {
+  e.preventDefault();
+  const button = document.getElementById("go");
+  const message = document.getElementById("msg").value;
+  button.disabled = true;
+  out.textContent = "";
+  add("p", "Checking live sources. This can take a minute.");
+  const steps = add("ul", "", out, "checklist");
+  steps.setAttribute("aria-live", "polite");
+  try {
+    const res = await fetch("/check", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ city: document.getElementById("city").value, message }) });
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = "", data;
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const lines = (buffer + value).split("\n");
+      buffer = lines.pop();
+      for (const line of lines) {
+        const msg = JSON.parse(line);
+        if (!msg.step) { data = msg; continue; }
+        if (steps.lastChild) steps.lastChild.className = "done";
+        add("li", msg.step, steps, "active");
+      }
+    }
+    if (!data) throw new Error("The server stopped before sending a result.");
+    out.textContent = "";
+    if (data.error) return add("p", data.error);
+    show(data, message);
+    out.firstChild.scrollIntoView();
+  } catch (err) {
+    out.textContent = "Request failed: " + err.message;
+  } finally {
+    button.disabled = false;
+  }
+};
+</script>
