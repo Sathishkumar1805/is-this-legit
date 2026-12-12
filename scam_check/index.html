@@ -67,13 +67,39 @@
     .verdict { font-size: 23px; padding: 16px 14px; gap: 12px; }
     .icon { flex-basis: 42px; height: 42px; font-size: 24px; }
   }
+  /* layout polish */
+  body { background: #f3f5f8; max-width: 760px; }
+  header { display: flex; gap: 14px; align-items: center; margin-bottom: 18px; }
+  header .logo { flex: 0 0 52px; height: 52px; border-radius: 14px; background: #0b57d0; color: #fff;
+    display: grid; place-items: center; font-size: 30px; font-weight: 800; }
+  header h1 { margin: 0; }
+  header p { margin: 2px 0 0; color: #57606a; }
+  .panel { background: #fff; border: 1px solid #d8dee4; border-radius: 14px; padding: 18px; box-shadow: 0 2px 8px rgba(31,35,40,.06); }
+  .samples { margin: 0 0 12px; }
+  .samples span { color: #57606a; font-size: 14px; }
+  .samples button { font-size: 14px; min-height: 36px; padding: 5px 14px; border-radius: 999px; }
+  textarea { background: #fbfcfd; }
+  textarea:focus, input:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
+  #go { flex: 1 0 160px; font-size: 19px; }
+  #city { flex: 0 1 200px; }
+  #saved { justify-content: flex-end; gap: 4px 12px; }
+  #saved:not(:empty)::before { content: "Backup:"; color: #57606a; font-size: 14px; }
+  #saved button { min-height: 32px; padding: 2px 4px; border: 0; background: none; color: #0b57d0; text-decoration: underline; }
+  #out h3 { font-size: 18px; margin-top: 26px; }
+  details, .message { background: #fff; }
+  #paid { margin-top: 24px; }
+  @media (max-width: 480px) { .panel { padding: 14px; } #city, #go { flex: 1 1 100%; } .samples > button { flex: 0 0 auto; } #saved { justify-content: flex-start; } }
 </style>
-<h1>Is This Legit?</h1>
-<p>Paste a suspicious text, email, flyer or business pitch. Remove your personal details first.</p>
-<div class="row">
-  <button type="button" data-s="TxTag: You have an unpaid toll of $6.99. Pay today to avoid a $50 late fee: http://txtag-pay.example">Sample: toll text</button>
-  <button type="button" data-s="A man at my door says hail damaged my roof. He can start today if I pay half up front in cash, and says he will cover my insurance deductible.">Sample: roofer</button>
-  <button type="button" data-s="Your county jury duty was missed. Pay the fine today with gift cards to cancel the arrest warrant.">Sample: jury duty call</button>
+<header>
+  <div class="logo" aria-hidden="true">?</div>
+  <div><h1>Is This Legit?</h1><p>Check before you click or pay.</p></div>
+</header>
+<div class="panel">
+<p style="margin-top:0">Paste a suspicious text, email, flyer or business pitch. Remove your personal details first.</p>
+<div class="row samples"><span>Try a sample:</span>
+  <button type="button" data-s="TxTag: You have an unpaid toll of $6.99. Pay today to avoid a $50 late fee: http://txtag-pay.example">Toll text</button>
+  <button type="button" data-s="A man at my door says hail damaged my roof. He can start today if I pay half up front in cash, and says he will cover my insurance deductible.">Roofer</button>
+  <button type="button" data-s="Your county jury duty was missed. Pay the fine today with gift cards to cancel the arrest warrant.">Jury duty call</button>
 </div>
 <form>
   <textarea id="msg" required aria-label="Message to check"></textarea>
@@ -81,7 +107,9 @@
   <small id="shotNote">The picture is sent to Claude as it is, so crop out personal details first.</small>
   <div class="row"><input id="city" value="Leander" required aria-label="City"><button id="go">Check it</button></div>
 </form>
+</div>
 <div id="saved" class="row"></div>
+<div id="out"></div>
 <details id="paid">
   <summary>I already paid or clicked</summary>
   <p>Act quickly. These steps are quoted from the Federal Trade Commission. Pick what happened.</p>
@@ -126,7 +154,6 @@
   </details>
   <p>Then report it: <a href="https://reportfraud.ftc.gov/" target="_blank" rel="noopener">ReportFraud.ftc.gov</a></p>
 </details>
-<div id="out"></div>
 <script>
 const out = document.getElementById("out");
 const verdicts = {

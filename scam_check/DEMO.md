@@ -11,7 +11,7 @@
 > Is it real? Searching yourself takes time, and the message is built to rush you."
 
 ## 0:20 - 1:20  Live run
-**Click "Sample: toll text", then "Check it".**
+**Under "Try a sample", click "Toll text", then "Check it".**
 
 While the steps tick off (about 15 to 25 seconds):
 > "This is a made-up example. Claude plans the searches. Tavily searches government warning
@@ -52,3 +52,25 @@ If the summary mentions the Harris County Toll Road Authority:
   numbers and addresses are not. A screenshot is sent to Claude as it is.
 - **Has the code overruled Claude in a real run?** Not one we noticed. The rules are a guard
   for when it gets something wrong.
+
+## Rehearsal timing check
+
+Start a phone stopwatch with your first word and tap "lap" at the end of each part.
+
+| Part ends when you finish | Finish by | Run 1 | Run 2 |
+|---|---|---|---|
+| The problem ("...built to rush you.") | 0:20 | | |
+| Live run ("...one tap away.") | 1:20 | | |
+| Why code can overrule ("...worse than none.") | 1:50 | | |
+| Limits and next ("...that lookup.") | 2:00 | | |
+
+The script is about 220 spoken words. At a calm 140 words a minute that is about 95 seconds of
+talking, which leaves about 25 seconds for clicks, pointing and waiting on the live run.
+
+**If you run over, cut in this order:**
+1. "It also found that TxTag accounts moved to Harris County. That is why live search matters." (about 7 seconds)
+2. "A scam checker that guesses 'safe' is worse than none." (about 4 seconds)
+3. "This is a made-up example." (about 2 seconds)
+
+**Pass:** both runs end by 2:00 without rushing. If the verdict has not appeared when you finish
+narrating the steps, wait. At 40 seconds, switch to the saved result.
